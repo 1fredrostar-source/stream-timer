@@ -35,7 +35,7 @@ type Server struct {
 	httpServer  *http.Server
 }
 
-//go:embed web/*
+//go:embed ../../web/*
 var webFS embed.FS
 
 func New(cfg config.ServerConfig, tm *timer.Timer, dm *donations.Manager, wr *widget.Renderer) *Server {
