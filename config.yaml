@@ -1,0 +1,80 @@
+# Stream Timer Configuration
+# Copy to %APPDATA%\stream-timer\config.yaml or keep in same folder as .exe
+
+server:
+  port: 8080                    # HTTP port (widget + admin + API)
+  host: ""                      # Bind address (empty = all interfaces)
+  read_timeout: 15              # seconds
+  write_timeout: 15             # seconds
+
+timer:
+  initial_seconds: 3600         # Default: 1 hour (3600 seconds)
+  state_file: ""                # Empty = auto (%APPDATA%\stream-timer\timer_state.json)
+  min_seconds: 0                # Minimum timer value (0 = no limit)
+  max_seconds: 604800           # Maximum: 7 days (604800 seconds)
+
+donations:
+  rate_rub_per_minute: 50.0     # 50 RUB = 1 minute of timer
+  poll_interval_seconds: 30     # How often to check for new donations
+
+  donli_gg:
+    enabled: false              # Set true after adding token
+    api_token: ""               # Personal Access Token from donli.gg → Settings → API
+    poll_since: 0               # Internal: last processed donation timestamp (auto-updated)
+
+  donation_alerts:
+    enabled: false              # Set true after adding token
+    api_token: ""               # OAuth Token from DonationAlerts → Settings → API
+    socket_token: ""            # Centrifugo socket token (optional, for real-time)
+    poll_since: 0               # Internal: last processed donation timestamp (auto-updated)
+
+widget:
+  default_theme: "dark"
+  themes:
+    dark:
+      background_color: "rgba(0,0,0,0.7)"
+      text_color: "#ffffff"
+      font_family: "'JetBrains Mono', 'Fira Code', monospace"
+      font_size: 72
+      width: 480
+      height: 140
+      show_labels: true
+      format: "HH:MM:SS"
+      stroke_width: 3
+      stroke_color: "#000000"
+
+    light:
+      background_color: "rgba(255,255,255,0.9)"
+      text_color: "#1a1a1a"
+      font_family: "'JetBrains Mono', 'Fira Code', monospace"
+      font_size: 72
+      width: 480
+      height: 140
+      show_labels: true
+      format: "HH:MM:SS"
+      stroke_width: 0
+      stroke_color: ""
+
+    neon:
+      background_color: "rgba(10,10,20,0.85)"
+      text_color: "#00ffcc"
+      font_family: "'Orbitron', 'JetBrains Mono', monospace"
+      font_size: 80
+      width: 520
+      height: 150
+      show_labels: true
+      format: "HH:MM:SS"
+      stroke_width: 2
+      stroke_color: "#003333"
+
+    minimal:
+      background_color: "transparent"
+      text_color: "#ffffff"
+      font_family: "'JetBrains Mono', 'Fira Code', monospace"
+      font_size: 96
+      width: 400
+      height: 120
+      show_labels: false
+      format: "MM:SS"
+      stroke_width: 4
+      stroke_color: "#000000"

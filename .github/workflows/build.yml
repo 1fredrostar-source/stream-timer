@@ -1,0 +1,101 @@
+name: Build stream-timer.exe
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g., 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows executable
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Build executable
+        run: |
+          $version = "${{ github.event.inputs.version != '' && github.event.inputs.version || github.ref_name }}"
+          $version = $version.TrimStart('v')
+          $buildTime = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+          $ldflags = "-s -w -X main.version=$version -X main.buildTime=$buildTime"
+          go build -ldflags $ldflags -o stream-timer.exe .
+        shell: pwsh
+
+      - name: Verify executable
+        run: .\stream-timer.exe -version
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stream-timer-windows
+          path: stream-timer.exe
+          retention-days: 30
+
+      - name: Create Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: stream-timer.exe
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Optional: Build for Linux too (for server deployments)
+  build-linux:
+    name: Build Linux executable
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Build Linux executable
+        run: |
+          VERSION="${{ github.event.inputs.version != '' && github.event.inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          BUILD_TIME=$(date -u +'%Y-%m-%d %H:%M:%S')
+          LDFLAGS="-s -w -X main.version=$VERSION -X main.buildTime=$BUILD_TIME"
+          GOOS=linux GOARCH=amd64 go build -ldflags "$LDFLAGS" -o stream-timer-linux .
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stream-timer-linux
+          path: stream-timer-linux
+          retention-days: 30
