@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Timer — Admin</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+	<header class="header">
+		<h1>Stream Timer</h1>
+		<div class="connection-status" id="connStatus">
+			<span class="dot"></span>
+			<span>Подключение...</span>
+		</div>
+	</header>
+
+	<main class="main">
+		<!-- Timer Panel -->
+		<section class="panel timer-panel">
+			<div class="panel-header">
+				<h2>Таймер</h2>
+				<select id="modeSelect" class="mode-select">
+					<option value="countdown">Обратный отсчёт</option>
+					<option value="countup">Прямой отсчёт</option>
+				</select>
+			</div>
+
+			<div class="timer-display" id="timerDisplay">
+				<div class="time-group">
+					<span class="time-value" id="h">00</span>
+					<span class="time-label">ч</span>
+				</div>
+				<span class="sep">:</span>
+				<div class="time-group">
+					<span class="time-value" id="m">00</span>
+					<span class="time-label">м</span>
+				</div>
+				<span class="sep">:</span>
+				<div class="time-group">
+					<span class="time-value" id="s">00</span>
+					<span class="time-label">с</span>
+				</div>
+			</div>
+
+			<div class="timer-controls">
+				<button class="btn btn-primary btn-lg" id="btnStart" title="Старт (Space)">▶ Старт</button>
+				<button class="btn btn-secondary btn-lg" id="btnPause" title="Пауза (Space)">⏸ Пауза</button>
+				<button class="btn btn-danger btn-lg" id="btnReset" title="Сброс (R)">↺ Сброс</button>
+			</div>
+
+			<div class="quick-add">
+				<label>Быстрое добавление:</label>
+				<div class="quick-btns">
+					<button class="btn btn-sm" data-add="30">+30с</button>
+					<button class="btn btn-sm" data-add="60">+1м</button>
+					<button class="btn btn-sm" data-add="300">+5м</button>
+					<button class="btn btn-sm" data-add="600">+10м</button>
+					<button class="btn btn-sm" data-add="1800">+30м</button>
+					<button class="btn btn-sm" data-add="3600">+1ч</button>
+				</div>
+				<div class="custom-add">
+					<input type="number" id="customSeconds" placeholder="Секунды" min="1" max="604800">
+					<button class="btn btn-sm" id="btnCustomAdd">Добавить</button>
+				</div>
+			</div>
+		</section>
+
+		<!-- Donations Panel -->
+		<section class="panel donations-panel">
+			<div class="panel-header">
+				<h2>Донаты → Время</h2>
+			</div>
+
+			<div class="donation-rate">
+				<label>
+					<span>Курс:</span>
+					<div class="rate-input-group">
+						<input type="number" id="rateInput" step="0.01" min="0.01" placeholder="50">
+						<span class="rate-unit">RUB = 1 минута</span>
+					</div>
+				</label>
+				<p class="hint">Пример: 50 RUB = 1 минута таймера. Донат 100 RUB добавит 2 минуты.</p>
+			</div>
+
+			<div class="donation-test">
+				<h3>Тест доната</h3>
+				<div class="test-inputs">
+					<input type="number" id="testAmount" step="0.01" min="1" placeholder="Сумма (RUB)" value="100">
+					<select id="testSource">
+						<option value="donli">donli.gg</option>
+						<option value="da">DonationAlerts</option>
+					</select>
+					<button class="btn btn-primary" id="btnTestDonation">Отправить тест</button>
+				</div>
+				<div id="testResult" class="test-result hidden"></div>
+			</div>
+
+			<div class="donation-status">
+				<h3>Статус поллинга</h3>
+				<div class="status-grid">
+					<div class="status-item">
+						<span class="status-label">donli.gg</span>
+						<span class="status-value" id="donliStatus">Не настроен</span>
+					</div>
+					<div class="status-item">
+						<span class="status-label">DonationAlerts</span>
+						<span class="status-value" id="daStatus">Не настроен</span>
+					</div>
+					<div class="status-item">
+						<span class="status-label">Последний поллинг</span>
+						<span class="status-value" id="lastPoll">—</span>
+					</div>
+					<div class="status-item">
+						<span class="status-label">Интервал</span>
+						<span class="status-value" id="pollInterval">30с</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Widget Builder Panel -->
+		<section class="panel widget-panel">
+			<div class="panel-header">
+				<h2>Виджет для OBS</h2>
+			</div>
+
+			<div class="widget-preview">
+				<iframe id="widgetPreview" src="/widget" title="Widget Preview"></iframe>
+			</div>
+
+			<div class="widget-controls">
+				<div class="control-group">
+					<label>Тема</label>
+					<select id="themeSelect"></select>
+				</div>
+				<div class="control-group">
+					<label>Фон</label>
+					<input type="color" id="bgColor">
+				</div>
+				<div class="control-group">
+					<label>Цвет текста</label>
+					<input type="color" id="textColor">
+				</div>
+				<div class="control-group">
+					<label>Размер шрифта</label>
+					<input type="range" id="fontSize" min="24" max="144" value="72">
+					<span id="fontSizeVal">72</span>
+				</div>
+				<div class="control-group">
+					<label>Формат</label>
+					<select id="formatSelect">
+						<option value="HH:MM:SS">ЧЧ:ММ:СС</option>
+						<option value="MM:SS">ММ:СС</option>
+						<option value="custom">Свой</option>
+					</select>
+				</div>
+				<div class="control-group" id="customFormatGroup" style="display:none;">
+					<label>Свой формат (Go time)</label>
+					<input type="text" id="customFormat" placeholder="15:04:05">
+				</div>
+				<div class="control-group">
+					<label>
+						<input type="checkbox" id="showLabels" checked> Подписи (ч/м/с)
+					</label>
+				</div>
+			</div>
+
+			<div class="widget-embed">
+				<h3>Код для OBS Browser Source</h3>
+				<div class="embed-url">
+					<input type="text" id="embedUrl" readonly>
+					<button class="btn btn-sm" id="btnCopyUrl">Копировать</button>
+				</div>
+				<p class="hint">Вставьте эту ссылку в OBS → Browser Source. Настройки применяются сразу.</p>
+			</div>
+		</section>
+
+		<!-- Settings Panel -->
+		<section class="panel settings-panel">
+			<div class="panel-header">
+				<h2>Настройки интеграций</h2>
+			</div>
+
+			<div class="settings-tabs">
+				<button class="tab-btn active" data-tab="donli">donli.gg</button>
+				<button class="tab-btn" data-tab="da">DonationAlerts</button>
+			</div>
+
+			<div class="tab-content" id="tabDonli">
+				<div class="form-group">
+					<label>API Token <span class="required">*</span></label>
+					<input type="password" id="donliToken" placeholder="Вставьте Personal Access Token из donli.gg">
+					<p class="hint">Получить: donli.gg → Настройки → API → Personal Access Tokens</p>
+				</div>
+				<div class="form-group">
+					<label>
+						<input type="checkbox" id="donliEnabled"> Включить поллинг donli.gg
+					</label>
+				</div>
+				<button class="btn btn-primary" id="btnSaveDonli">Сохранить</button>
+			</div>
+
+			<div class="tab-content hidden" id="tabDA">
+				<div class="form-group">
+					<label>API Token (OAuth) <span class="required">*</span></label>
+					<input type="password" id="daToken" placeholder="Вставьте OAuth Token из DonationAlerts">
+					<p class="hint">Получить: DonationAlerts → Настройки → API → OAuth Token</p>
+				</div>
+				<div class="form-group">
+					<label>Socket Token (опционально)</label>
+					<input type="password" id="daSocketToken" placeholder="Centrifugo token для real-time">
+					<p class="hint">Для веб-сокетов (Centrifugo). Необязательно — работает поллинг.</p>
+				</div>
+				<div class="form-group">
+					<label>
+						<input type="checkbox" id="daEnabled"> Включить поллинг DonationAlerts
+					</label>
+				</div>
+				<button class="btn btn-primary" id="btnSaveDA">Сохранить</button>
+			</div>
+
+			<div class="form-group">
+				<label>Интервал поллинга (секунды)</label>
+				<input type="number" id="pollIntervalInput" min="10" max="300" value="30">
+			</div>
+			<button class="btn btn-primary" id="btnSaveGeneral">Сохранить общие настройки</button>
+		</section>
+	</main>
+
+	<footer class="footer">
+		<span>Stream Timer v1.0</span>
+		<span id="versionInfo"></span>
+	</footer>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>
